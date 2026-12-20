@@ -1,0 +1,23 @@
+### Java / Maven / Gradle ###
+target/
+build/
+out/
+.gradle/
+*.class
+*.jar
+*.war
+*.ear
+
+### IntelliJ IDEA ###
+.idea/
+*.iml
+
+### macOS ###
+.DS_Store
+
+### Logs & Local Secrets ###
+*.log
+.env
+application-local.yml
+application-local.yaml
+application-local.properties
