@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tlias智能学习辅助系统</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", sans-serif;
+        background-color: #f5f7fa;
+      }
+
+      /* 1. 顶部导航栏 */
+      .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #6c6767;
+        padding: 16px 28px;
+        color: #ffffff;
+      }
+
+      .navbar-title {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        /* 文字颜色由父元素 .navbar 继承 */
+      }
+
+      .navbar-logout {
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 14px;
+      }
+
+      .navbar-logout:hover {
+        opacity: 0.85;
+      }
+
+      /* 2. 搜索表单区 */
+      .search-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px; /* 控件之间的间距 */
+        margin: 20px 0;
+      }
+
+      .search-form input[type="text"],
+      .search-form select {
+        padding: 5px; /* 输入框内边距 */
+        width: 260px;
+      }
+
+      .search-form button {
+        padding: 5px 15px; /* 按钮内边距 */
+      }
+
+      /* 3. 数据表格区 */
+      .data-table {
+        width: 100%;
+        border-collapse: collapse; /* 合并边框，去掉双线 */
+        background-color: #ffffff;
+      }
+
+      .data-table th,
+      .data-table td {
+        border: 1px solid #dddddd;
+        padding: 10px;
+        text-align: center;
+      }
+
+      .data-table th {
+        background-color: #f0f0f0;
+      }
+
+      .data-table img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%; /* 圆形头像 */
+      }
+
+      .data-table button {
+        padding: 4px 10px;
+        margin: 0 4px;
+        cursor: pointer;
+      }
+
+      /* 4. 页脚区 */
+      .footer {
+        background-color: #6c6767;
+        color: #ffffff;
+        text-align: center;
+        padding: 10px 0;
+        margin-top: 20px;
+        font-size: 14px;
+        line-height: 1.8;
+      }
+
+      /* 页面居中主容器 */
+      #container {
+        width: 80%;
+        margin: 0 auto;
+        padding: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="container">
+      <!-- 1. 顶部导航栏 -->
+      <header class="navbar">
+        <h1 class="navbar-title">Tlias智能学习辅助系统</h1>
+        <a href="#" class="navbar-logout">退出登录</a>
+      </header>
+
+      <!-- 2. 搜索表单区 -->
+      <form class="search-form" action="#" method="get">
+        <label for="name">姓名</label>
+        <input type="text" id="name" name="name" placeholder="请输入姓名" />
+
+        <label for="gender">性别</label>
+        <select id="gender" name="gender">
+          <option value="">请选择</option>
+          <option value="1">男</option>
+          <option value="2">女</option>
+        </select>
+
+        <label for="job">职位</label>
+        <select id="job" name="job">
+          <option value="">请选择</option>
+          <option value="1">班主任</option>
+          <option value="2">讲师</option>
+          <option value="3">学工主管</option>
+          <option value="4">教研主管</option>
+          <option value="5">咨询师</option>
+        </select>
+
+        <button type="submit">查询</button>
+        <button type="reset">清空</button>
+      </form>
+
+      <!-- 3. 数据表格区 -->
+      <table class="data-table">
+        <!-- 表头 -->
+        <thead>
+          <tr>
+            <th>姓名</th>
+            <th>性别</th>
+            <th>头像</th>
+            <th>职位</th>
+            <th>入职日期</th>
+            <th>最后操作时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Emily Carter</td>
+            <td>女</td>
+            <td>
+              <img
+                src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%234a90d9'/><text x='20' y='21' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='15' font-family='sans-serif'>EC</text></svg>"
+                alt="Emily Carter"
+              />
+            </td>
+            <td>班主任</td>
+            <td>2022-03-15</td>
+            <td>2026-12-20 14:30:22</td>
+            <td>
+              <button type="button">编辑</button>
+              <button type="button">删除</button>
+            </td>
+          </tr>
+          <tr>
+            <td>James Miller</td>
+            <td>男</td>
+            <td>
+              <img
+                src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%2350a875'/><text x='20' y='21' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='15' font-family='sans-serif'>JM</text></svg>"
+                alt="James Miller"
+              />
+            </td>
+            <td>讲师</td>
+            <td>2021-09-01</td>
+            <td>2026-12-21 09:15:40</td>
+            <td>
+              <button type="button">编辑</button>
+              <button type="button">删除</button>
+            </td>
+          </tr>
+          <tr>
+            <td>Sophia Brooks</td>
+            <td>女</td>
+            <td>
+              <img
+                src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%23e07a5f'/><text x='20' y='21' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='15' font-family='sans-serif'>SB</text></svg>"
+                alt="Sophia Brooks"
+              />
+            </td>
+            <td>教研主管</td>
+            <td>2020-05-12</td>
+            <td>2026-12-21 18:05:11</td>
+            <td>
+              <button type="button">编辑</button>
+              <button type="button">删除</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 4. 页脚区 -->
+      <footer class="footer">
+        <p>chancodelab</p>
+        <p>&copy; 2026 chancodelab. All rights reserved.</p>
+      </footer>
+    </div>
+  </body>
+</html>
