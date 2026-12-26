@@ -222,5 +222,17 @@
         <p>&copy; 2026 chancodelab. All rights reserved.</p>
       </footer>
     </div>
+    <!-- 表格数据行悬停高亮（练手保留 JS 实现；实战中建议改用 CSS :hover） -->
+    <script>
+      const rows = document.querySelectorAll(".data-table tbody tr");
+      rows.forEach((row) => {
+        row.addEventListener("mouseenter", () => {
+          row.style.backgroundColor = "#f2e2e2";
+        });
+        row.addEventListener("mouseleave", () => {
+          row.style.backgroundColor = "";
+        });
+      });
+    </script>
   </body>
 </html>
