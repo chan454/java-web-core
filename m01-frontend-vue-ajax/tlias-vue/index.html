@@ -82,6 +82,11 @@
         background-color: #f0f0f0;
       }
 
+      /* 鼠标悬停在数据行时高亮背景色 */
+      .data-table tbody tr:hover {
+        background-color: #f2e2e2;
+      }
+
       .data-table img {
         width: 40px;
         height: 40px;
@@ -121,20 +126,26 @@
         <a href="#" class="navbar-logout">退出登录</a>
       </header>
 
-      <!-- 2. 搜索表单区 -->
-      <form class="search-form" action="#" method="get">
+      <!-- 2. 搜索表单区（.prevent 阻止原生提交刷新页面，交由 Vue 处理） -->
+      <form class="search-form" @submit.prevent="search">
         <label for="name">姓名</label>
-        <input type="text" id="name" name="name" placeholder="请输入姓名" />
+        <input
+          type="text"
+          id="name"
+          name="name"
+          v-model="searchForm.name"
+          placeholder="请输入姓名"
+        />
 
         <label for="gender">性别</label>
-        <select id="gender" name="gender">
+        <select id="gender" name="gender" v-model="searchForm.gender">
           <option value="">请选择</option>
           <option value="1">男</option>
           <option value="2">女</option>
         </select>
 
         <label for="job">职位</label>
-        <select id="job" name="job">
+        <select id="job" name="job" v-model="searchForm.job">
           <option value="">请选择</option>
           <option value="1">班主任</option>
           <option value="2">讲师</option>
@@ -144,7 +155,7 @@
         </select>
 
         <button type="submit">查询</button>
-        <button type="reset">清空</button>
+        <button type="button" @click="clear">清空</button>
       </form>
 
       <!-- 3. 数据表格区 -->
@@ -162,52 +173,15 @@
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td>Emily Carter</td>
-            <td>女</td>
+          <tr v-for="emp in empList" :key="emp.id">
+            <td>{{ emp.name }}</td>
+            <td>{{ emp.gender === 1 ? "男" : "女" }}</td>
             <td>
-              <img
-                src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%234a90d9'/><text x='20' y='21' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='15' font-family='sans-serif'>EC</text></svg>"
-                alt="Emily Carter"
-              />
+              <img :src="emp.image" :alt="emp.name" />
             </td>
-            <td>班主任</td>
-            <td>2022-03-15</td>
-            <td>2026-12-20 14:30:22</td>
-            <td>
-              <button type="button">编辑</button>
-              <button type="button">删除</button>
-            </td>
-          </tr>
-          <tr>
-            <td>James Miller</td>
-            <td>男</td>
-            <td>
-              <img
-                src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%2350a875'/><text x='20' y='21' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='15' font-family='sans-serif'>JM</text></svg>"
-                alt="James Miller"
-              />
-            </td>
-            <td>讲师</td>
-            <td>2021-09-01</td>
-            <td>2026-12-21 09:15:40</td>
-            <td>
-              <button type="button">编辑</button>
-              <button type="button">删除</button>
-            </td>
-          </tr>
-          <tr>
-            <td>Sophia Brooks</td>
-            <td>女</td>
-            <td>
-              <img
-                src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%23e07a5f'/><text x='20' y='21' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='15' font-family='sans-serif'>SB</text></svg>"
-                alt="Sophia Brooks"
-              />
-            </td>
-            <td>教研主管</td>
-            <td>2020-05-12</td>
-            <td>2026-12-21 18:05:11</td>
+            <td>{{ jobMap[emp.job] }}</td>
+            <td>{{ emp.entrydate }}</td>
+            <td>{{ emp.updatetime }}</td>
             <td>
               <button type="button">编辑</button>
               <button type="button">删除</button>
@@ -222,17 +196,79 @@
         <p>&copy; 2026 chancodelab. All rights reserved.</p>
       </footer>
     </div>
-    <!-- 表格数据行悬停高亮（练手保留 JS 实现；实战中建议改用 CSS :hover） -->
-    <script>
-      const rows = document.querySelectorAll(".data-table tbody tr");
-      rows.forEach((row) => {
-        row.addEventListener("mouseenter", () => {
-          row.style.backgroundColor = "#f2e2e2";
-        });
-        row.addEventListener("mouseleave", () => {
-          row.style.backgroundColor = "";
-        });
-      });
+    <!-- 引入 Vue 3 并挂载到 #container，驱动表格数据动态渲染 -->
+    <script type="module">
+      import { createApp } from "https://unpkg.com/vue@3/dist/vue.esm-browser.js";
+
+      // 生成内联 SVG 首字母头像（离线可用，后续接入后端可替换为真实图片 URL）
+      const makeAvatar = (initials, bgColor) =>
+        `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%23${bgColor}'/><text x='20' y='21' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='15' font-family='sans-serif'>${initials}</text></svg>`;
+
+      createApp({
+        data() {
+          return {
+            // 搜索表单条件（通过 v-model 双向绑定）
+            searchForm: {
+              name: "",
+              gender: "",
+              job: "",
+            },
+            // 职位编码映射表（与上方搜索下拉框 value 一致）
+            jobMap: {
+              1: "班主任",
+              2: "讲师",
+              3: "学工主管",
+              4: "教研主管",
+              5: "咨询师",
+            },
+            // 员工列表数据
+            empList: [
+              {
+                id: 1,
+                name: "Emily Carter",
+                gender: 2,
+                image: makeAvatar("EC", "4a90d9"),
+                job: 1,
+                entrydate: "2022-03-15",
+                updatetime: "2026-12-20 14:30:22",
+              },
+              {
+                id: 2,
+                name: "James Miller",
+                gender: 1,
+                image: makeAvatar("JM", "50a875"),
+                job: 2,
+                entrydate: "2021-09-01",
+                updatetime: "2026-12-21 09:15:40",
+              },
+              {
+                id: 3,
+                name: "Sophia Brooks",
+                gender: 2,
+                image: makeAvatar("SB", "e07a5f"),
+                job: 4,
+                entrydate: "2020-05-12",
+                updatetime: "2026-12-21 18:05:11",
+              },
+            ],
+          };
+        },
+
+        methods: {
+          // 按条件查询员工（后续替换为 Ajax 接口请求）
+          search() {
+            console.log(this.searchForm);
+          },
+          // 重置搜索条件
+          clear() {
+            this.searchForm = {
+              name: "",
+              gender: "",
+              job: "",
+            };
+          },
+        },
+      }).mount("#container");
     </script>
   </body>
 </html>
