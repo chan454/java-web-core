@@ -187,6 +187,9 @@
               <button type="button">删除</button>
             </td>
           </tr>
+          <tr v-if="empList.length === 0">
+            <td colspan="7">暂无匹配数据</td>
+          </tr>
         </tbody>
       </table>
 
@@ -196,13 +199,14 @@
         <p>&copy; 2026 chancodelab. All rights reserved.</p>
       </footer>
     </div>
+    <!-- 引入 Axios（用于发送 Ajax 异步请求） -->
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+
     <!-- 引入 Vue 3 并挂载到 #container，驱动表格数据动态渲染 -->
     <script type="module">
       import { createApp } from "https://unpkg.com/vue@3/dist/vue.esm-browser.js";
 
-      // 生成内联 SVG 首字母头像（离线可用，后续接入后端可替换为真实图片 URL）
-      const makeAvatar = (initials, bgColor) =>
-        `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%23${bgColor}'/><text x='20' y='21' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='15' font-family='sans-serif'>${initials}</text></svg>`;
+      const API_BASE = "http://localhost:3000";
 
       createApp({
         data() {
@@ -221,52 +225,37 @@
               4: "教研主管",
               5: "咨询师",
             },
-            // 员工列表数据
-            empList: [
-              {
-                id: 1,
-                name: "Emily Carter",
-                gender: 2,
-                image: makeAvatar("EC", "4a90d9"),
-                job: 1,
-                entrydate: "2022-03-15",
-                updatetime: "2026-12-20 14:30:22",
-              },
-              {
-                id: 2,
-                name: "James Miller",
-                gender: 1,
-                image: makeAvatar("JM", "50a875"),
-                job: 2,
-                entrydate: "2021-09-01",
-                updatetime: "2026-12-21 09:15:40",
-              },
-              {
-                id: 3,
-                name: "Sophia Brooks",
-                gender: 2,
-                image: makeAvatar("SB", "e07a5f"),
-                job: 4,
-                entrydate: "2020-05-12",
-                updatetime: "2026-12-21 18:05:11",
-              },
-            ],
+            // 员工列表数据（由后端接口动态返回）
+            empList: [],
           };
         },
 
         methods: {
-          // 按条件查询员工（后续替换为 Ajax 接口请求）
-          search() {
-            console.log(this.searchForm);
+          // 通过 Axios 按条件向后端查询员工列表
+          async search() {
+            try {
+              const res = await axios.get(`${API_BASE}/emps`, {
+                params: this.searchForm,
+              });
+              this.empList = res.data.data;
+            } catch (err) {
+              console.error("请求失败，请确认 mock-server.mjs 已启动：", err);
+            }
           },
-          // 重置搜索条件
+          // 重置搜索条件并重新查询全量数据
           clear() {
             this.searchForm = {
               name: "",
               gender: "",
               job: "",
             };
+            this.search();
           },
+        },
+
+        // 页面挂载完成后自动加载初始员工列表
+        mounted() {
+          this.search();
         },
       }).mount("#container");
     </script>
